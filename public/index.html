@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🦖 Dino Runner - SQLite Edition</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="game-container">
+    <div class="header">
+      <h1>🦖 DINO RUNNER</h1>
+      <div class="score-section">
+        <div class="score-box">
+          <span>🏆 SCORE</span>
+          <span id="scoreDisplay">0</span>
+        </div>
+        <div class="score-box">
+          <span>⭐ HIGH</span>
+          <span id="highScoreDisplay">0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="canvas-wrapper">
+      <canvas id="gameCanvas" width="800" height="350"></canvas>
+      <div id="gameOverlay" class="game-overlay hidden">
+        <h2>GAME OVER</h2>
+        <p>Score: <span id="finalScore">0</span></p>
+        <div class="name-input">
+          <input type="text" id="playerName" placeholder="Enter your name" maxlength="15">
+          <button id="saveScoreBtn">💾 Save Score</button>
+        </div>
+        <button id="restartBtn">🔄 Play Again</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <span>SPACE / ↑ to Jump</span>
+      <span>|</span>
+      <span>R to Restart</span>
+    </div>
+
+    <div class="leaderboard">
+      <div class="leaderboard-header">
+        <h3>🏆 LEADERBOARD</h3>
+        <span id="leaderboardCount">Top 10</span>
+      </div>
+      <div id="leaderboardList" class="leaderboard-list">
+        <div class="loading">Loading scores...</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

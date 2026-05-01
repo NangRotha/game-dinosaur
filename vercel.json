@@ -1,0 +1,8 @@
+{
+  "version": 2,
+  "name": "dino-game",
+  "outputDirectory": "public",
+  "buildCommand": null,
+  "devCommand": null,
+  "installCommand": null
+}
