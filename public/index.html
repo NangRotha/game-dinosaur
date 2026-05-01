@@ -1,58 +1,663 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🦖 Dino Runner - SQLite Edition</title>
-  <link rel="stylesheet" href="style.css">
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🦖 Dino Runner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #2d2d2d;
+            font-weight: 900;
+        }
+
+        .score-section {
+            display: flex;
+            gap: 20px;
+        }
+
+        .score-box {
+            background: #f0f0f0;
+            padding: 8px 16px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 2px solid #ddd;
+        }
+
+        .score-box span:first-child {
+            font-size: 12px;
+            color: #888;
+            font-weight: bold;
+        }
+
+        .score-box span:last-child {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-top: 4px;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            background: #fafafa;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 3px solid #e0e0e0;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 800 / 350;
+            background: #ffffff;
+            cursor: pointer;
+        }
+
+        .game-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            padding: 20px;
+        }
+
+        .game-overlay.active {
+            display: flex;
+        }
+
+        .game-overlay h2 {
+            font-size: 36px;
+            margin-bottom: 10px;
+            color: #ff6b6b;
+            text-shadow: 0 0 20px rgba(255, 107, 107, 0.5);
+        }
+
+        .game-overlay p {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        .name-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .name-input input {
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 2px solid #667eea;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            width: 200px;
+            background: white;
+        }
+
+        .name-input button, 
+        #restartBtn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            background: #667eea;
+            color: white;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .name-input button:hover,
+        #restartBtn:hover {
+            background: #764ba2;
+            transform: scale(1.05);
+        }
+
+        #restartBtn {
+            padding: 15px 40px;
+            font-size: 16px;
+            background: #ff6b6b;
+        }
+
+        #restartBtn:hover {
+            background: #ff4757;
+            box-shadow: 0 0 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 15px 0;
+            font-size: 14px;
+            color: #888;
+        }
+
+        .leaderboard {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 20px;
+            border: 2px solid #e9ecef;
+        }
+
+        .leaderboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .leaderboard-header h3 {
+            font-size: 18px;
+            color: #333;
+        }
+
+        .leaderboard-header span {
+            font-size: 12px;
+            color: #888;
+        }
+
+        .leaderboard-list {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 12px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .leaderboard-item:nth-child(1) { background: #fef3c7; }
+        .leaderboard-item:nth-child(2) { background: #e5e7eb; }
+        .leaderboard-item:nth-child(3) { background: #fed7aa; }
+
+        .leaderboard-item .rank { font-weight: bold; color: #333; width: 40px; }
+        .leaderboard-item .name { flex: 1; color: #555; margin-left: 10px; }
+        .leaderboard-item .score { font-weight: bold; color: #2d2d2d; }
+
+        .loading {
+            text-align: center;
+            color: #888;
+            padding: 20px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .game-container { padding: 15px; }
+            .header h1 { font-size: 20px; }
+            .score-box { padding: 4px 10px; }
+            .score-box span:last-child { font-size: 16px; }
+            .game-overlay h2 { font-size: 24px; }
+            .name-input input { width: 140px; }
+        }
+    </style>
 </head>
 <body>
-  <div class="game-container">
-    <div class="header">
-      <h1>🦖 DINO RUNNER</h1>
-      <div class="score-section">
-        <div class="score-box">
-          <span>🏆 SCORE</span>
-          <span id="scoreDisplay">0</span>
+    <div class="game-container">
+        <div class="header">
+            <h1>🦖 DINO RUNNER</h1>
+            <div class="score-section">
+                <div class="score-box">
+                    <span>🏆 SCORE</span>
+                    <span id="scoreDisplay">0</span>
+                </div>
+                <div class="score-box">
+                    <span>⭐ HIGH</span>
+                    <span id="highScoreDisplay">0</span>
+                </div>
+            </div>
         </div>
-        <div class="score-box">
-          <span>⭐ HIGH</span>
-          <span id="highScoreDisplay">0</span>
+
+        <div class="canvas-wrapper">
+            <canvas id="gameCanvas" width="800" height="350"></canvas>
+            <div id="gameOverlay" class="game-overlay">
+                <h2>💀 GAME OVER</h2>
+                <p>Score: <span id="finalScore">0</span></p>
+                <div class="name-input">
+                    <input type="text" id="playerName" placeholder="Enter your name" maxlength="15" />
+                    <button id="saveScoreBtn">💾 Save Score</button>
+                </div>
+                <button id="restartBtn">🔄 Play Again</button>
+            </div>
         </div>
-      </div>
-    </div>
 
-    <div class="canvas-wrapper">
-      <canvas id="gameCanvas" width="800" height="350"></canvas>
-      <div id="gameOverlay" class="game-overlay hidden">
-        <h2>GAME OVER</h2>
-        <p>Score: <span id="finalScore">0</span></p>
-        <div class="name-input">
-          <input type="text" id="playerName" placeholder="Enter your name" maxlength="15">
-          <button id="saveScoreBtn">💾 Save Score</button>
+        <div class="controls">
+            <span>SPACE / ↑ to Jump</span>
+            <span>|</span>
+            <span>R to Restart</span>
         </div>
-        <button id="restartBtn">🔄 Play Again</button>
-      </div>
+
+        <div class="leaderboard">
+            <div class="leaderboard-header">
+                <h3>🏆 LEADERBOARD</h3>
+                <span>Top 10</span>
+            </div>
+            <div id="leaderboardList" class="leaderboard-list">
+                <div class="loading">Loading scores...</div>
+            </div>
+        </div>
     </div>
 
-    <div class="controls">
-      <span>SPACE / ↑ to Jump</span>
-      <span>|</span>
-      <span>R to Restart</span>
-    </div>
+    <script>
+        console.log('Game loading...');
 
-    <div class="leaderboard">
-      <div class="leaderboard-header">
-        <h3>🏆 LEADERBOARD</h3>
-        <span id="leaderboardCount">Top 10</span>
-      </div>
-      <div id="leaderboardList" class="leaderboard-list">
-        <div class="loading">Loading scores...</div>
-      </div>
-    </div>
-  </div>
+        // ============= GAME CODE =============
+        (function() {
+            'use strict';
 
-  <script src="game.js"></script>
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            const highScoreDisplay = document.getElementById('highScoreDisplay');
+            const finalScore = document.getElementById('finalScore');
+            const gameOverlay = document.getElementById('gameOverlay');
+            const restartBtn = document.getElementById('restartBtn');
+            const saveScoreBtn = document.getElementById('saveScoreBtn');
+            const playerNameInput = document.getElementById('playerName');
+            const leaderboardList = document.getElementById('leaderboardList');
+
+            console.log('Canvas found:', canvas);
+
+            // Game Constants
+            const GROUND_Y = 290;
+            const DINO_BASE_Y = 250;
+            const DINO_WIDTH = 44;
+            const DINO_HEIGHT = 48;
+            const CACTUS_WIDTH = 22;
+            const CACTUS_HEIGHT = 44;
+
+            // Game State
+            let gameOver = false;
+            let score = 0;
+            let highScore = 0;
+            let frame = 0;
+            let baseSpeed = 6;
+            let spawnCounter = 0;
+
+            // Dino Object
+            const dino = {
+                x: 70,
+                y: DINO_BASE_Y,
+                width: DINO_WIDTH,
+                height: DINO_HEIGHT,
+                vy: 0,
+                grounded: true
+            };
+
+            // Obstacles Array
+            let obstacles = [];
+
+            // Jump Physics
+            const JUMP_FORCE = -11.5;
+            const GRAVITY = 0.65;
+
+            // ============= FUNCTIONS =============
+            function updateScoreDisplay() {
+                scoreDisplay.textContent = Math.floor(score);
+                if (score > highScore) {
+                    highScore = score;
+                    highScoreDisplay.textContent = Math.floor(highScore);
+                    try {
+                        localStorage.setItem('dinoHighScore', Math.floor(highScore).toString());
+                    } catch(e) {}
+                }
+            }
+
+            function loadHighScore() {
+                try {
+                    const saved = localStorage.getItem('dinoHighScore');
+                    if (saved) {
+                        highScore = parseInt(saved);
+                        highScoreDisplay.textContent = highScore;
+                    }
+                } catch(e) {}
+            }
+
+            function saveScore() {
+                const playerName = playerNameInput.value.trim() || 'Anonymous';
+                const scoreValue = Math.floor(score);
+                
+                if (scoreValue === 0) {
+                    alert('You need to score at least 1 point to save!');
+                    return;
+                }
+
+                try {
+                    let scores = JSON.parse(localStorage.getItem('dinoScores') || '[]');
+                    scores.push({
+                        player_name: playerName,
+                        score: scoreValue,
+                        date: new Date().toISOString()
+                    });
+                    scores.sort((a, b) => b.score - a.score);
+                    scores = scores.slice(0, 10);
+                    localStorage.setItem('dinoScores', JSON.stringify(scores));
+                    
+                    displayLeaderboard();
+                    alert('Score saved! 🎉');
+                    playerNameInput.value = '';
+                } catch(e) {
+                    console.error('Error saving score:', e);
+                    alert('Could not save score. Please try again.');
+                }
+            }
+
+            function displayLeaderboard() {
+                try {
+                    const scores = JSON.parse(localStorage.getItem('dinoScores') || '[]');
+                    if (scores.length === 0) {
+                        leaderboardList.innerHTML = '<div class="loading">No scores yet!</div>';
+                        return;
+                    }
+                    
+                    leaderboardList.innerHTML = scores.map((entry, i) => {
+                        const date = new Date(entry.date);
+                        const dateStr = date.toLocaleDateString();
+                        return `
+                            <div class="leaderboard-item">
+                                <span class="rank">#${i + 1}</span>
+                                <span class="name">${entry.player_name}</span>
+                                <span class="score">${entry.score}</span>
+                            </div>
+                        `;
+                    }).join('');
+                } catch(e) {
+                    leaderboardList.innerHTML = '<div class="loading">Error loading scores</div>';
+                }
+            }
+
+            function resetGame() {
+                gameOver = false;
+                score = 0;
+                frame = 0;
+                obstacles = [];
+                dino.y = DINO_BASE_Y;
+                dino.vy = 0;
+                dino.grounded = true;
+                spawnCounter = 0;
+                gameOverlay.classList.remove('active');
+                finalScore.textContent = '0';
+                updateScoreDisplay();
+            }
+
+            function showGameOver() {
+                gameOver = true;
+                gameOverlay.classList.add('active');
+                finalScore.textContent = Math.floor(score);
+            }
+
+            function checkCollision(dinoRect, cactus) {
+                const shrink = 4;
+                const d = {
+                    x: dinoRect.x + shrink,
+                    y: dinoRect.y + shrink,
+                    w: dinoRect.width - shrink * 2,
+                    h: dinoRect.height - shrink * 2
+                };
+                const c = {
+                    x: cactus.x + 2,
+                    y: cactus.y + 4,
+                    w: cactus.width - 4,
+                    h: cactus.height - 6
+                };
+                return (d.x < c.x + c.w &&
+                        d.x + d.w > c.x &&
+                        d.y < c.y + c.h &&
+                        d.y + d.h > c.y);
+            }
+
+            function spawnCactus() {
+                const count = Math.random() < 0.25 ? 2 : 1;
+                for (let i = 0; i < count; i++) {
+                    obstacles.push({
+                        x: canvas.width + i * 28 + 10,
+                        y: GROUND_Y - CACTUS_HEIGHT + 2,
+                        width: CACTUS_WIDTH,
+                        height: CACTUS_HEIGHT
+                    });
+                }
+            }
+
+            function handleJump(e) {
+                if (gameOver) {
+                    resetGame();
+                    return;
+                }
+                if (dino.grounded) {
+                    dino.vy = JUMP_FORCE;
+                    dino.grounded = false;
+                }
+            }
+
+            function update() {
+                if (gameOver) return;
+
+                frame++;
+                score += 0.5;
+                updateScoreDisplay();
+
+                const speed = baseSpeed + Math.floor(score / 100) * 0.2;
+
+                // Dino Physics
+                if (!dino.grounded) {
+                    dino.vy += GRAVITY;
+                    dino.y += dino.vy;
+                }
+
+                if (dino.y >= DINO_BASE_Y) {
+                    dino.y = DINO_BASE_Y;
+                    dino.vy = 0;
+                    dino.grounded = true;
+                } else {
+                    dino.grounded = false;
+                }
+
+                // Move Obstacles
+                for (let i = obstacles.length - 1; i >= 0; i--) {
+                    obstacles[i].x -= speed;
+                    if (obstacles[i].x + obstacles[i].width < 0) {
+                        obstacles.splice(i, 1);
+                    }
+                }
+
+                // Spawn New Obstacles
+                const spawnRate = Math.max(25, 50 - Math.floor(score / 150));
+                spawnCounter++;
+                if (spawnCounter > spawnRate + Math.floor(Math.random() * 30)) {
+                    spawnCactus();
+                    spawnCounter = 0;
+                }
+
+                // Collision Detection
+                const dinoRect = { x: dino.x, y: dino.y, width: dino.width, height: dino.height };
+                for (let obs of obstacles) {
+                    if (checkCollision(dinoRect, obs)) {
+                        showGameOver();
+                        break;
+                    }
+                }
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                // Sky
+                const gradient = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+                gradient.addColorStop(0, '#f0f4ff');
+                gradient.addColorStop(1, '#ffffff');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, canvas.width, GROUND_Y);
+
+                // Ground
+                ctx.fillStyle = '#e8e8e8';
+                ctx.fillRect(0, GROUND_Y, canvas.width, canvas.height - GROUND_Y);
+                
+                ctx.beginPath();
+                ctx.strokeStyle = '#b0b0b0';
+                ctx.lineWidth = 2;
+                ctx.moveTo(0, GROUND_Y);
+                ctx.lineTo(canvas.width, GROUND_Y);
+                ctx.stroke();
+
+                // Ground dashes
+                ctx.fillStyle = '#a0a0a0';
+                const speed = baseSpeed + Math.floor(score / 100) * 0.2;
+                const offset = (frame * speed * 0.4) % 30;
+                for (let x = -offset; x < canvas.width; x += 30) {
+                    ctx.fillRect(x, GROUND_Y + 6, 12, 3);
+                }
+
+                // Draw Cacti
+                ctx.fillStyle = '#2d2d2d';
+                for (let obs of obstacles) {
+                    const x = obs.x, y = obs.y, w = obs.width, h = obs.height;
+                    ctx.fillRect(x, y, w, h);
+                    ctx.fillRect(x - 8, y + 8, 8, 6);
+                    ctx.fillRect(x + w, y + 12, 8, 6);
+                    ctx.fillRect(x + w, y - 2, 6, 6);
+                    ctx.fillRect(x + 2, y - 4, 4, 4);
+                    ctx.fillRect(x + 12, y - 4, 4, 4);
+                }
+
+                // Draw Dino
+                const dx = dino.x, dy = dino.y;
+                ctx.fillStyle = '#2d2d2d';
+                
+                ctx.fillRect(dx + 8, dy + 8, 24, 28);
+                ctx.fillRect(dx + 28, dy + 2, 18, 18);
+                ctx.fillRect(dx + 38, dy + 14, 6, 6);
+                
+                ctx.fillStyle = 'white';
+                ctx.fillRect(dx + 34, dy + 4, 4, 6);
+                ctx.fillStyle = '#2d2d2d';
+                ctx.fillRect(dx + 36, dy + 6, 2, 2);
+
+                ctx.fillStyle = '#2d2d2d';
+                if (dino.grounded) {
+                    const legPhase = Math.floor(frame / 6) % 2;
+                    if (legPhase === 0) {
+                        ctx.fillRect(dx + 10, dy + 34, 6, 10);
+                        ctx.fillRect(dx + 28, dy + 34, 6, 6);
+                    } else {
+                        ctx.fillRect(dx + 10, dy + 34, 6, 6);
+                        ctx.fillRect(dx + 28, dy + 34, 6, 10);
+                    }
+                } else {
+                    ctx.fillRect(dx + 10, dy + 34, 6, 8);
+                    ctx.fillRect(dx + 28, dy + 34, 6, 8);
+                }
+
+                ctx.fillRect(dx, dy + 22, 10, 6);
+                ctx.fillRect(dx - 6, dy + 26, 8, 6);
+                ctx.fillRect(dx - 10, dy + 30, 6, 4);
+
+                // Clouds
+                ctx.fillStyle = '#e6e6e6';
+                const cloudX = (frame * 0.2) % 550;
+                ctx.beginPath();
+                ctx.ellipse(120 - cloudX, 50, 45, 18, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.ellipse(150 - cloudX, 38, 35, 20, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.ellipse(80 - cloudX, 42, 38, 16, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                const cloudX2 = (frame * 0.1) % 650;
+                ctx.fillStyle = '#ececec';
+                ctx.beginPath();
+                ctx.ellipse(600 - cloudX2, 80, 40, 16, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.ellipse(640 - cloudX2, 68, 32, 18, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Score on canvas
+                ctx.fillStyle = '#333';
+                ctx.font = '16px "Courier New", monospace';
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'top';
+                ctx.fillText(`Score: ${Math.floor(score)}`, canvas.width - 20, 15);
+            }
+
+            function gameLoop() {
+                update();
+                draw();
+                requestAnimationFrame(gameLoop);
+            }
+
+            // ============= EVENT LISTENERS =============
+            document.addEventListener('keydown', function(e) {
+                if (e.key === ' ' || e.key === 'Space' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    handleJump();
+                }
+                if (e.key === 'r' || e.key === 'R') {
+                    e.preventDefault();
+                    resetGame();
+                }
+            });
+
+            canvas.addEventListener('click', handleJump);
+            restartBtn.addEventListener('click', resetGame);
+            saveScoreBtn.addEventListener('click', saveScore);
+
+            // ============= INIT =============
+            loadHighScore();
+            displayLeaderboard();
+            resetGame();
+            gameLoop();
+
+            console.log('Game initialized successfully!');
+
+        })();
+    </script>
 </body>
 </html>
