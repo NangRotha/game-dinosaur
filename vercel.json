@@ -1,8 +1,15 @@
 {
   "version": 2,
-  "name": "dino-game",
-  "outputDirectory": "public",
-  "buildCommand": null,
-  "devCommand": null,
-  "installCommand": null
+  "builds": [
+    {
+      "src": "public/**/*",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "/public/$1"
+    }
+  ]
 }
